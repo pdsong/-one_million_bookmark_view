@@ -1,10 +1,40 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import FilterBar from './components/FilterBar.vue'
+import BookmarkCard from './components/BookmarkCard.vue'
 
 interface Filters {
   search: string
   category: string
 }
+
+// Mock data for initial layout testing
+const bookmarks = ref([
+  {
+    id: '1',
+    title: 'Vue.js - The Progressive JavaScript Framework',
+    url: 'https://vuejs.org',
+    description: 'An approachable, performant and versatile framework for building web user interfaces.',
+    category: 'Tech',
+    updatedAt: new Date().toISOString()
+  },
+  {
+    id: '2',
+    title: 'Lucide Icons - Beautifully simple open source icons',
+    url: 'https://lucide.dev',
+    description: 'Clean and consistent icons for your projects. A community-run fork of Feather Icons.',
+    category: 'Design',
+    updatedAt: new Date().toISOString()
+  },
+  {
+    id: '3',
+    title: 'Spring Boot 3.0 - Build Anything with Spring',
+    url: 'https://spring.io/projects/spring-boot',
+    description: 'Spring Boot makes it easy to create stand-alone, production-grade Spring based Applications.',
+    category: 'Backend',
+    updatedAt: new Date().toISOString()
+  }
+])
 
 const handleFilter = (filters: Filters) => {
   console.log('Filters applied:', filters)
@@ -34,8 +64,16 @@ const handleImport = () => {
         <p class="subtitle text-secondary">Discover and manage your curated links.</p>
       </div>
 
-      <!-- Placeholder for Bookmark Grid -->
-      <div class="grid-placeholder glass-effect">
+      <!-- Bookmark Grid -->
+      <div v-if="bookmarks.length > 0" class="bookmark-grid">
+        <BookmarkCard
+          v-for="bookmark in bookmarks"
+          :key="bookmark.id"
+          :bookmark="bookmark"
+        />
+      </div>
+
+      <div v-else class="empty-state glass-effect">
         <p>Your bookmarks will appear here...</p>
       </div>
     </main>
@@ -44,21 +82,22 @@ const handleImport = () => {
 
 <style scoped>
 .app-container {
-  padding-top: 6rem; /* Space for fixed navbar */
+  padding-top: 8rem; /* Space for fixed navbar */
+  padding-bottom: 4rem;
 }
 
 .navbar-wrapper {
   position: fixed;
-  top: 1rem;
+  top: 1.5rem;
   left: 0;
   right: 0;
   z-index: 100;
 }
 
 .container {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 0 1.5rem;
+  padding: 0 2rem;
 }
 
 nav {
@@ -69,9 +108,10 @@ nav {
 }
 
 .logo {
-  font-weight: 700;
-  font-size: 1.25rem;
+  font-weight: 800;
+  font-size: 1.5rem;
   white-space: nowrap;
+  letter-spacing: -0.025em;
 }
 
 .content {
@@ -79,20 +119,27 @@ nav {
 }
 
 .content-header {
-  margin-bottom: 2rem;
+  margin-bottom: 3rem;
 }
 
 h1 {
-  font-size: 2.25rem;
+  font-size: 2.5rem;
   font-weight: 800;
   margin-bottom: 0.5rem;
+  letter-spacing: -0.025em;
 }
 
 .subtitle {
-  font-size: 1.1rem;
+  font-size: 1.125rem;
 }
 
-.grid-placeholder {
+.bookmark-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+.empty-state {
   min-height: 400px;
   display: flex;
   align-items: center;
@@ -105,8 +152,23 @@ h1 {
 @media (max-width: 1024px) {
   nav {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .app-container {
+    padding-top: 12rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 1rem;
+  }
+  h1 {
+    font-size: 2rem;
+  }
+  .bookmark-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>
