@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 
-defineProps<{
+const props = defineProps<{
   currentPage: number
   totalPages: number
 }>()
 
 const emit = defineEmits(['change'])
 
-const goToPage = (page: number) => {
+const handlePageClick = (page: number) => {
   if (page >= 1 && page <= props.totalPages) {
     emit('change', page)
   }
@@ -29,7 +29,7 @@ const visiblePages = (current: number, total: number) => {
     <button
       class="nav-btn clickable"
       :disabled="currentPage === 1"
-      @click="emit('change', currentPage - 1)"
+      @click="handlePageClick(currentPage - 1)"
     >
       <ChevronLeft :size="20" />
     </button>
@@ -40,7 +40,7 @@ const visiblePages = (current: number, total: number) => {
         :key="page"
         class="page-btn clickable"
         :class="{ active: page === currentPage }"
-        @click="emit('change', page)"
+        @click="handlePageClick(page)"
       >
         {{ page }}
       </button>
@@ -49,7 +49,7 @@ const visiblePages = (current: number, total: number) => {
     <button
       class="nav-btn clickable"
       :disabled="currentPage === totalPages"
-      @click="emit('change', currentPage + 1)"
+      @click="handlePageClick(currentPage + 1)"
     >
       <ChevronRight :size="20" />
     </button>

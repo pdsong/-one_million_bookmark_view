@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted } from 'vue'
 import FilterBar from './components/FilterBar.vue'
 import BookmarkCard from './components/BookmarkCard.vue'
 import AppPagination from './components/AppPagination.vue'
+import ImportModal from './components/ImportModal.vue'
 
 interface Bookmark {
   id: string
@@ -22,6 +23,7 @@ interface Filters {
 const bookmarks = ref<Bookmark[]>([])
 const loading = ref(true)
 const error = ref<string | null>(null)
+const showImportModal = ref(false)
 
 // Pagination State
 const currentPage = ref(1)
@@ -63,7 +65,7 @@ const fetchBookmarks = async () => {
 
 const handleFilter = (filters: Filters) => {
   currentFilters.value = filters
-  currentPage.value = 1 // Reset to first page on new filter
+  currentPage.value = 1
   fetchBookmarks()
 }
 
@@ -72,8 +74,8 @@ const handlePageChange = (page: number) => {
   fetchBookmarks()
 }
 
-const handleImport = () => {
-  console.log('Open Import Modal')
+const handleImportSuccess = () => {
+  fetchBookmarks()
 }
 
 onMounted(() => {
@@ -89,7 +91,7 @@ onMounted(() => {
         <div class="logo">
           <span class="accent-text">One Million</span> Bookmarks
         </div>
-        <FilterBar @filter="handleFilter" @import="handleImport" />
+        <FilterBar @filter="handleFilter" @import="showImportModal = true" />
       </nav>
     </header>
 
@@ -135,6 +137,13 @@ onMounted(() => {
         </div>
       </template>
     </main>
+
+    <!-- Modals -->
+    <ImportModal
+      v-if="showImportModal"
+      @close="showImportModal = false"
+      @success="handleImportSuccess"
+    />
   </div>
 </template>
 
